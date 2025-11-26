@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منيو تيك تاك التفاعلي</title>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(-25%) translateX(25%); }
+            50% { transform: translateY(-40%) translateX(25%); }
+        }
+        .animate-bounce-short { animation: bounce-short 1s infinite; }
+    </style>
+</head>
+<body class="bg-neutral-900 text-white selection:bg-orange-500 selection:text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Icons Components (Inline SVGs for standalone file) ---
+        const Icon = ({ path, size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {path}
+            </svg>
+        );
+
+        const ShoppingCart = (props) => <Icon {...props} path={<><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></>} />;
+        const Search = (props) => <Icon {...props} path={<><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>} />;
+        const Phone = (props) => <Icon {...props} path={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>} />;
+        const MapPin = (props) => <Icon {...props} path={<><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></>} />;
+        const X = (props) => <Icon {...props} path={<><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>} />;
+        const Plus = (props) => <Icon {...props} path={<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>} />;
+        const Trash2 = (props) => <Icon {...props} path={<><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></>} />;
+        const Bike = (props) => <Icon {...props} path={<><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-5a1 1 0 0 0-1 1v4l-3-2M8 17.5h.01M19 17.5h.01M5.5 14h.01M18.5 14h.01M9 11l4-2 3.5 2"/></>} />;
+        const Store = (props) => <Icon {...props} path={<><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/></>} />;
+        const ArrowLeft = (props) => <Icon {...props} path={<><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></>} />;
+
+        // --- Main App Component ---
+        const TikTakMenu = () => {
+            const [activeCategory, setActiveCategory] = useState('all');
+            const [cart, setCart] = useState([]);
+            const [isCartOpen, setIsCartOpen] = useState(false);
+            const [searchQuery, setSearchQuery] = useState('');
+            const [selectedSize, setSelectedSize] = useState({});
+            
+            // Checkout State
+            const [checkoutStep, setCheckoutStep] = useState('cart'); // 'cart' or 'form'
+            const [orderType, setOrderType] = useState('delivery'); // 'delivery' or 'pickup'
+            const [customerName, setCustomerName] = useState('');
+            const [customerAddress, setCustomerAddress] = useState('');
+            const [orderNotes, setOrderNotes] = useState('');
+
+            const categories = [
+                { id: 'all', name: 'الكل' },
+                { id: 'broasted', name: 'بروستد' },
+                { id: 'meals', name: 'وجبات' },
+                { id: 'beef_burger', name: 'سماش برجر لحم' },
+                { id: 'chicken_burger', name: 'برجر دجاج' },
+                { id: 'sandwiches', name: 'ساندوتشات' },
+                { id: 'rice_meals', name: 'وجبات أرز' },
+                { id: 'oven', name: 'وجبات فرن' },
+                { id: 'addons', name: 'إضافات' },
+            ];
+
+            const menuItems = [
+                // --- Broasted ---
+                {
+                    id: 1,
+                    name: 'دبوس بروستد',
+                    description: 'دبوس بروستد مقرمش بخلطة تيك تاك السرية مع بطاطس وتومية.',
+                    categoryId: 'broasted',
+                    image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80',
+                    variants: [
+                        { name: '4 قطع', price: 225 },
+                        { name: '8 قطع', price: 430 },
+                        { name: '12 قطعة', price: 600 }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: 'وراك بروستد',
+                    description: 'وراك دجاج مقلية ذهبية ومقرمشة.',
+                    categoryId: 'broasted',
+                    image: 'https://images.unsplash.com/photo-1562967960-f0da0d1e389e?auto=format&fit=crop&w=600&q=80',
+                    variants: [
+                        { name: '4 قطع', price: 225 },
+                        { name: '8 قطع', price: 425 }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: 'جناح بروستد',
+                    description: 'أجنحة دجاج سبايسي مقرمشة.',
+                    categoryId: 'broasted',
+                    image: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=600&q=80',
+                    variants: [
+                        { name: '4 قطع', price: 130 },
+                        { name: '6 قطع', price: 200 },
+                        { name: '8 قطع', price: 280 }
+                    ]
+                },
+
+                // --- Meals ---
+                {
+                    id: 10,
+                    name: 'وجبة تيك تاك',
+                    description: 'صدر دجاج بانيه محشي جبنة موزريلا ومشروم، صوص خاص.',
+                    price: 240,
+                    categoryId: 'meals',
+                    image: 'https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?auto=format&fit=crop&w=600&q=80'
+                },
+                {
+                    id: 11,
+                    name: 'وجبة كرسبي',
+                    description: 'أصابع الدجاج المقرمشة (ستربس) مع البطاطس.',
+                    categoryId: 'meals',
+                    image: 'https://images.unsplash.com/photo-1623653387945-2fd25214f8fc?auto=format&fit=crop&w=600&q=80',
+                    variants: [
+                        { name: '3 قطع', price: 150 },
+                        { name: '5 قطع', price: 240 }
+                    ]
+                },
+                {
+                    id: 12,
+                    name: 'وجبة ميكس',
+                    description: 'تشكيلة رائعة: كرسبي، كرة دجاج، مسحب، شيش طاووق.',
+                    price: 245,
+                    categoryId: 'meals',
+                    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80'
+                },
+
+                // --- Beef Smash Burger ---
+                {
+                    id: 20,
+                    name: 'ذا كلاسيك (لحم)',
+                    description: 'لحم سماش بلدي، جبنة شيدر سائحة، صوص بيج تيستي.',
+                    categoryId: 'beef_burger',
+                    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
+                    variants: [
+                        { name: '150 جرام', price: 150 },
+                        { name: '200 جرام', price: 190 },
+                        { name: '300 جرام', price: 240 }
+                    ]
+                },
+                {
+                    id: 21,
+                    name: 'تيك تك (لحم)',
+                    description: 'الساندوتش المميز بخلطة تيك تاك والجبنة الإضافية.',
+                    categoryId: 'beef_burger',
+                    image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80',
+                    variants: [
+                        { name: '150 جرام', price: 165 },
+                        { name: '200 جرام', price: 205 },
+                        { name: '300 جرام', price: 255 }
+                    ]
+                },
+
+                // --- Chicken Burger ---
+                {
+                    id: 30,
+                    name: 'ذا كلاسيك (دجاج)',
+                    description: 'برجر دجاج مقرمش مع الخس والمايونيز.',
+                    categoryId: 'chicken_burger',
+                    image: 'https://images.unsplash.com/photo-1615557960916-5f4791effe9d?auto=format&fit=crop&w=600&q=80',
+                    variants: [
+                        { name: 'سنجل', price: 145 },
+                        { name: 'دبل', price: 195 }
+                    ]
+                },
+
+                // --- Sandwiches ---
+                {
+                    id: 40,
+                    name: 'ساندوتش زنجر',
+                    description: 'صدر دجاج حار مقرمش في خبز طازج.',
+                    price: 155,
+                    categoryId: 'sandwiches',
+                    image: 'https://images.unsplash.com/photo-1625813506062-0aeb1d7a0956?auto=format&fit=crop&w=600&q=80'
+                },
+                {
+                    id: 41,
+                    name: 'ساندوتش فاهيتا',
+                    description: 'دجاج، فلفل ألوان، بصل، توابل مكسيكية.',
+                    price: 155,
+                    categoryId: 'sandwiches',
+                    image: 'https://images.unsplash.com/photo-1509722747741-0920739bd3c9?auto=format&fit=crop&w=600&q=80'
+                },
+                {
+                    id: 42,
+                    name: 'شاورما تركي',
+                    description: 'شاورما دجاج على الطريقة التركية.',
+                    price: 90,
+                    categoryId: 'sandwiches',
+                    image: 'https://images.unsplash.com/photo-1633321769407-af3f2fdb3d52?auto=format&fit=crop&w=600&q=80'
+                },
+
+                // --- Rice Meals ---
+                {
+                    id: 50,
+                    name: 'وجبة مكسيكانو',
+                    description: 'أرز بسمتي أصفر مع قطع دجاج مكسيكانو.',
+                    price: 200,
+                    categoryId: 'rice_meals',
+                    image: 'https://images.unsplash.com/photo-1604152135912-04a022e23696?auto=format&fit=crop&w=600&q=80'
+                },
+
+                // --- Oven ---
+                {
+                    id: 60,
+                    name: 'فراخ فرن',
+                    description: 'دجاج مشوي بالفرن مع الخضروات.',
+                    price: 410,
+                    categoryId: 'oven',
+                    image: 'https://images.unsplash.com/photo-1574126154517-d1e0d89e7344?auto=format&fit=crop&w=600&q=80'
+                },
+
+                // --- Addons ---
+                {
+                    id: 70,
+                    name: 'باكيت بطاطس',
+                    description: 'بطاطس مقلية ذهبية.',
+                    price: 50,
+                    categoryId: 'addons',
+                    image: 'https://images.unsplash.com/photo-1573080496987-a25cd82a26ee?auto=format&fit=crop&w=600&q=80'
+                },
+                {
+                    id: 71,
+                    name: 'سلطة كول سلو',
+                    description: 'سلطة الملفوف والجزر الكريمية.',
+                    price: 30,
+                    categoryId: 'addons',
+                    image: 'https://images.unsplash.com/photo-1625938145744-e38051541e44?auto=format&fit=crop&w=600&q=80'
+                }
+            ];
+
+            const addToCart = (item, variant = null) => {
+                const itemToAdd = {
+                    ...item,
+                    variantName: variant ? variant.name : null,
+                    finalPrice: variant ? variant.price : item.price,
+                    cartId: Date.now(),
+                };
+                setCart([...cart, itemToAdd]);
+                setIsCartOpen(true);
+                setCheckoutStep('cart'); 
+            };
+
+            const removeFromCart = (cartId) => {
+                setCart(cart.filter(item => item.cartId !== cartId));
+            };
+
+            const calculateTotal = () => {
+                return cart.reduce((total, item) => total + item.finalPrice, 0);
+            };
+
+            const handleSizeSelect = (itemId, variant) => {
+                setSelectedSize({
+                    ...selectedSize,
+                    [itemId]: variant
+                });
+            };
+
+            const filteredItems = menuItems.filter(item => {
+                const matchesCategory = activeCategory === 'all' || item.categoryId === activeCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            const sendOrderToWhatsApp = () => {
+                if (orderType === 'delivery' && !customerAddress.trim()) {
+                    alert('الرجاء إدخال العنوان لطلب الدليفري');
+                    return;
+                }
+                if (orderType === 'delivery' && !customerName.trim()) {
+                    alert('الرجاء إدخال الاسم');
+                    return;
+                }
+
+                const phoneNumber = "201282999966"; 
+                
+                let message = `*مرحباً مطعم Tik Tak، أريد طلب أوردر جديد* 🍔\n`;
+                message += `------------------------------\n`;
+                message += `*نوع الطلب:* ${orderType === 'delivery' ? 'دليفري 🛵' : 'استلام من المطعم (Takeaway) 🏪'}\n`;
+                
+                if (orderType === 'delivery') {
+                    message += `*الاسم:* ${customerName}\n`;
+                    message += `*العنوان:* ${customerAddress}\n`;
+                }
+                
+                message += `------------------------------\n`;
+                message += `*الطلبات:* \n`;
+                
+                cart.forEach((item, index) => {
+                    message += `${index + 1}. ${item.name} ${item.variantName ? '(' + item.variantName + ')' : ''} - ${item.finalPrice} ج.م\n`;
+                });
+                
+                message += `------------------------------\n`;
+                message += `*الإجمالي:* ${calculateTotal()} ج.م 💰\n`;
+                
+                if (orderNotes.trim()) {
+                    message += `------------------------------\n`;
+                    message += `*ملاحظات إضافية:* ${orderNotes}\n`;
+                }
+
+                const encodedMessage = encodeURIComponent(message);
+                const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+                window.open(whatsappUrl, '_blank');
+            };
+
+            return (
+                <div className="pb-20">
+                    {/* Navbar */}
+                    <nav className="sticky top-0 z-50 bg-neutral-900/95 backdrop-blur-md border-b border-neutral-800 shadow-xl">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex items-center justify-between h-16">
+                                <div className="flex-shrink-0 flex items-center gap-2 group cursor-pointer" onClick={() => setActiveCategory('all')}>
+                                    <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl flex items-center justify-center font-black text-xl shadow-lg shadow-orange-900/50 transform group-hover:rotate-6 transition-transform">
+                                        T
+                                    </div>
+                                    <span className="font-bold text-2xl tracking-tight text-white">TiK<span className="text-orange-500">TAK</span></span>
+                                </div>
+
+                                <div className="hidden md:block flex-1 max-w-md mx-8">
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 right-0 pl-3 flex items-center pointer-events-none pr-3">
+                                            <Search className="h-5 w-5 text-gray-500 group-focus-within:text-orange-500 transition-colors" />
+                                        </div>
+                                        <input
+                                            type="text"
+                                            className="block w-full pr-10 pl-3 py-2 border border-neutral-700 rounded-xl leading-5 bg-neutral-800 text-gray-100 placeholder-gray-500 focus:outline-none focus:bg-neutral-800 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 sm:text-sm transition-all shadow-inner"
+                                            placeholder="ابحث عن وجبتك المفضلة..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center">
+                                    <button 
+                                        onClick={() => { setIsCartOpen(true); setCheckoutStep('cart'); }}
+                                        className="relative p-2.5 rounded-full bg-neutral-800 text-gray-300 hover:text-white hover:bg-neutral-700 focus:outline-none transition-all hover:scale-105 active:scale-95"
+                                    >
+                                        <ShoppingCart className="h-6 w-6" />
+                                        {cart.length > 0 && (
+                                            <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-5 h-5 text-xs font-bold leading-none text-white bg-red-600 rounded-full shadow-lg animate-bounce-short">
+                                                {cart.length}
+                                            </span>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="md:hidden px-4 pb-3">
+                           <div className="relative">
+                              <div className="absolute inset-y-0 right-0 pl-3 flex items-center pointer-events-none pr-3">
+                                <Search className="h-4 w-4 text-gray-500" />
+                              </div>
+                              <input
+                                type="text"
+                                className="block w-full pr-9 pl-3 py-2 border border-neutral-700 rounded-lg bg-neutral-800 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-orange-500 text-sm"
+                                placeholder="ابحث..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                              />
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Hero Banner */}
+                    <div className="relative h-64 md:h-80 w-full overflow-hidden">
+                        <div className="absolute inset-0">
+                            <img 
+                                src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1920&q=80" 
+                                alt="Hero Background" 
+                                className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-neutral-900/80 to-neutral-900/40"></div>
+                        </div>
+                        <div className="relative z-10 h-full flex flex-col justify-end items-center pb-8 px-4 text-center">
+                           <h1 className="text-4xl md:text-6xl font-black text-white mb-2 tracking-tight drop-shadow-2xl">
+                             طعم السعادة <span className="text-orange-500">الحقيقي</span>
+                           </h1>
+                           <p className="text-gray-300 text-lg md:text-xl font-medium max-w-2xl drop-shadow-lg">
+                             أشهى البروستد والبرجر في الرحاب، يوصلك سخن وطازة!
+                           </p>
+                           <div className="mt-4 flex gap-3 text-sm font-semibold bg-neutral-900/60 backdrop-blur-sm p-1 rounded-full border border-neutral-700/50">
+                             <a href="tel:01282999966" className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-4 py-1.5 rounded-full transition-colors">
+                               <Phone size={14} /> اتصل الآن
+                             </a>
+                             <div className="flex items-center gap-2 px-3 py-1.5 text-gray-300">
+                               <MapPin size={14} className="text-orange-500"/> السوق الشرقي
+                             </div>
+                           </div>
+                        </div>
+                    </div>
+
+                    {/* Categories */}
+                    <div className="sticky top-[116px] md:top-[64px] z-40 bg-neutral-900/95 border-b border-neutral-800 backdrop-blur-md shadow-lg">
+                        <div className="max-w-7xl mx-auto px-4 py-3">
+                            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide no-scrollbar items-center">
+                                {categories.map((cat) => (
+                                    <button
+                                        key={cat.id}
+                                        onClick={() => setActiveCategory(cat.id)}
+                                        className={`flex-shrink-0 px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-300 whitespace-nowrap border
+                                            ${activeCategory === cat.id 
+                                                ? 'bg-orange-600 border-orange-500 text-white shadow-lg shadow-orange-600/20 scale-105' 
+                                                : 'bg-neutral-800 border-neutral-700 text-gray-400 hover:bg-neutral-700 hover:text-gray-200 hover:border-neutral-600'}`}
+                                    >
+                                        {cat.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Main Grid */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        {filteredItems.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-20 text-center opacity-0 animate-in fade-in duration-500">
+                                <Search className="w-16 h-16 text-neutral-700 mb-4" />
+                                <p className="text-gray-500 text-xl font-medium">عفواً، لا توجد وجبات بهذا الاسم.</p>
+                                <button 
+                                    onClick={() => {setSearchQuery(''); setActiveCategory('all')}} 
+                                    className="mt-4 text-orange-500 hover:text-orange-400 font-bold underline decoration-2 underline-offset-4"
+                                >
+                                    عرض القائمة كاملة
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+                                {filteredItems.map((item) => (
+                                    <div key={item.id} className="group bg-neutral-800 rounded-2xl overflow-hidden shadow-lg border border-neutral-800 hover:border-orange-500/30 transition-all duration-300 hover:shadow-2xl hover:shadow-orange-900/10 hover:-translate-y-1">
+                                        <div className="relative h-56 overflow-hidden">
+                                            <img 
+                                                src={item.image} 
+                                                alt={item.name} 
+                                                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent opacity-80"></div>
+                                            <div className="absolute top-3 left-3 bg-neutral-900/80 backdrop-blur-sm px-3 py-1 rounded-lg border border-neutral-700 shadow-lg">
+                                                <span className="text-orange-400 font-bold">
+                                                   {item.variants ? 'يبدأ من ' : ''}
+                                                   <span className="text-lg">{item.variants ? item.variants[0].price : item.price}</span>
+                                                   <span className="text-xs mr-1 text-gray-300">ج.م</span>
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-5">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="text-xl font-bold text-white group-hover:text-orange-400 transition-colors">{item.name}</h3>
+                                            </div>
+                                            <p className="text-gray-400 text-sm mb-4 leading-relaxed line-clamp-2 min-h-[40px]">
+                                                {item.description}
+                                            </p>
+                                            
+                                            {item.variants ? (
+                                                <div className="mb-4 bg-neutral-900/50 p-3 rounded-xl border border-neutral-700/50">
+                                                    <p className="text-xs text-gray-500 font-bold mb-2">اختر الحجم:</p>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {item.variants.map((variant, idx) => (
+                                                            <button
+                                                                key={idx}
+                                                                onClick={() => handleSizeSelect(item.id, variant)}
+                                                                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+                                                                    selectedSize[item.id]?.name === variant.name
+                                                                        ? 'bg-orange-600 border-orange-600 text-white shadow-md'
+                                                                        : 'bg-neutral-800 border-neutral-600 text-gray-400 hover:border-orange-500 hover:text-white'
+                                                                }`}
+                                                            >
+                                                                {variant.name}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ) : null}
+
+                                            <div className="flex items-end justify-between mt-2 pt-2">
+                                                 <div className="flex flex-col">
+                                                    {item.variants && selectedSize[item.id] && (
+                                                       <span className="text-xs text-gray-500 animate-in fade-in slide-in-from-bottom-1">السعر المحدد:</span>
+                                                    )}
+                                                    <span className={`font-bold text-2xl text-white ${item.variants && !selectedSize[item.id] ? 'opacity-0' : ''}`}>
+                                                        {item.variants 
+                                                            ? (selectedSize[item.id]?.price || item.variants[0].price) 
+                                                            : item.price}
+                                                    </span>
+                                                 </div>
+
+                                                <button 
+                                                    onClick={() => addToCart(item, item.variants ? (selectedSize[item.id] || item.variants[0]) : null)}
+                                                    className="bg-white text-black hover:bg-orange-500 hover:text-white px-4 py-2.5 rounded-xl font-bold transition-all shadow-lg active:scale-95 flex items-center gap-2 group/btn"
+                                                >
+                                                    <Plus size={18} className="group-hover/btn:rotate-90 transition-transform" />
+                                                    أضف
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Cart Drawer */}
+                    {isCartOpen && (
+                        <div className="fixed inset-0 z-[100] overflow-hidden">
+                            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setIsCartOpen(false)}></div>
+                            
+                            <div className="absolute left-0 top-0 bottom-0 w-full max-w-md bg-neutral-900 border-r border-neutral-700 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out animate-in slide-in-from-left">
+                                
+                                <div className="px-6 py-5 border-b border-neutral-800 flex items-center justify-between bg-neutral-900">
+                                   {checkoutStep === 'form' ? (
+                                      <button onClick={() => setCheckoutStep('cart')} className="text-gray-400 hover:text-white flex items-center gap-2">
+                                         <ArrowLeft size={20} />
+                                         <span className="text-sm font-bold">الرجوع للسلة</span>
+                                      </button>
+                                   ) : (
+                                      <h2 className="text-xl font-bold flex items-center gap-3">
+                                        <div className="bg-orange-500/10 p-2 rounded-full text-orange-500">
+                                           <ShoppingCart size={24} />
+                                        </div>
+                                        سلة الطلبات
+                                      </h2>
+                                   )}
+                                    <button onClick={() => setIsCartOpen(false)} className="text-gray-400 hover:text-white hover:bg-neutral-800 p-2 rounded-full transition-colors">
+                                        <X size={24} />
+                                    </button>
+                                </div>
+
+                                <div className="flex-1 overflow-y-auto bg-neutral-900">
+                                   {cart.length === 0 ? (
+                                        <div className="flex flex-col items-center justify-center h-full text-gray-500 gap-4 p-4">
+                                            <div className="w-20 h-20 bg-neutral-800 rounded-full flex items-center justify-center text-neutral-600 mb-2">
+                                                <ShoppingCart size={40} />
+                                            </div>
+                                            <p className="text-lg font-medium">سلتك فارغة!</p>
+                                            <p className="text-sm text-gray-600 max-w-[200px] text-center">أضف بعض الوجبات اللذيذة من القائمة لنبدأ.</p>
+                                            <button onClick={() => setIsCartOpen(false)} className="mt-4 px-6 py-2 bg-neutral-800 hover:bg-neutral-700 rounded-full text-sm font-bold transition-colors border border-neutral-700">تصفح المنيو</button>
+                                        </div>
+                                    ) : (
+                                     <>
+                                       {checkoutStep === 'cart' ? (
+                                          <div className="p-4 space-y-3">
+                                            {cart.map((item) => (
+                                                <div key={item.cartId} className="flex gap-4 bg-neutral-800/50 p-3 rounded-xl border border-neutral-700/50 hover:bg-neutral-800 transition-colors group">
+                                                    <img src={item.image} alt={item.name} className="w-20 h-20 rounded-lg object-cover bg-neutral-700" />
+                                                    <div className="flex-1 flex flex-col justify-between">
+                                                        <div>
+                                                            <h3 className="font-bold text-gray-200">{item.name}</h3>
+                                                            {item.variantName && <span className="text-xs text-orange-400 font-medium">{item.variantName}</span>}
+                                                        </div>
+                                                        <div className="flex items-center justify-between mt-2">
+                                                            <span className="font-bold text-white">{item.finalPrice} ج.م</span>
+                                                        </div>
+                                                    </div>
+                                                    <button onClick={() => removeFromCart(item.cartId)} className="self-center p-2 text-gray-500 hover:text-red-500 hover:bg-red-500/10 rounded-full transition-colors">
+                                                        <Trash2 size={20} />
+                                                    </button>
+                                                </div>
+                                            ))}
+                                          </div>
+                                       ) : (
+                                          <div className="p-6 space-y-6 animate-in slide-in-from-right duration-300">
+                                             <div className="space-y-3">
+                                                <label className="text-sm font-bold text-gray-400">نوع الطلب</label>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                   <button 
+                                                     onClick={() => setOrderType('delivery')}
+                                                     className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                                                        orderType === 'delivery' 
+                                                        ? 'border-orange-500 bg-orange-500/10 text-orange-500' 
+                                                        : 'border-neutral-700 bg-neutral-800 text-gray-400 hover:border-neutral-600'
+                                                     }`}
+                                                   >
+                                                      <Bike size={24} />
+                                                      <span className="font-bold text-sm">دليفري</span>
+                                                   </button>
+                                                   <button 
+                                                     onClick={() => setOrderType('pickup')}
+                                                     className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                                                        orderType === 'pickup' 
+                                                        ? 'border-orange-500 bg-orange-500/10 text-orange-500' 
+                                                        : 'border-neutral-700 bg-neutral-800 text-gray-400 hover:border-neutral-600'
+                                                     }`}
+                                                   >
+                                                      <Store size={24} />
+                                                      <span className="font-bold text-sm">استلام من المطعم</span>
+                                                   </button>
+                                                </div>
+                                             </div>
+
+                                             <div className="space-y-4">
+                                                <div className="space-y-2">
+                                                   <label className="text-sm font-bold text-gray-400">الاسم <span className="text-red-500">*</span></label>
+                                                   <input 
+                                                     type="text" 
+                                                     value={customerName}
+                                                     onChange={(e) => setCustomerName(e.target.value)}
+                                                     placeholder="اكتب اسمك هنا"
+                                                     className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-all"
+                                                   />
+                                                </div>
+
+                                                {orderType === 'delivery' && (
+                                                   <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
+                                                     <label className="text-sm font-bold text-gray-400">العنوان بالتفصيل <span className="text-red-500">*</span></label>
+                                                     <textarea 
+                                                        value={customerAddress}
+                                                        onChange={(e) => setCustomerAddress(e.target.value)}
+                                                        placeholder="المنطقة، رقم العمارة، رقم الشقة، علامة مميزة..."
+                                                        rows="3"
+                                                        className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-all resize-none"
+                                                     ></textarea>
+                                                   </div>
+                                                )}
+
+                                                <div className="space-y-2">
+                                                   <label className="text-sm font-bold text-gray-400">ملاحظات إضافية (اختياري)</label>
+                                                   <textarea 
+                                                     value={orderNotes}
+                                                     onChange={(e) => setOrderNotes(e.target.value)}
+                                                     placeholder="مثلاً: بدون كاتشب، زيادة مناديل..."
+                                                     rows="2"
+                                                     className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-white focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-all resize-none"
+                                                   ></textarea>
+                                                </div>
+                                             </div>
+                                          </div>
+                                       )}
+                                     </>
+                                  )}
+                                </div>
+
+                                {cart.length > 0 && (
+                                    <div className="p-6 bg-neutral-800 border-t border-neutral-700 z-10">
+                                        <div className="flex justify-between items-center mb-4">
+                                            <span className="text-gray-400 font-medium">إجمالي الطلب:</span>
+                                            <span className="text-orange-500 text-3xl font-bold">{calculateTotal()} <span className="text-sm font-normal text-gray-400">ج.م</span></span>
+                                        </div>
+
+                                        {checkoutStep === 'cart' ? (
+                                            <button 
+                                                onClick={() => setCheckoutStep('form')}
+                                                className="w-full bg-orange-600 hover:bg-orange-500 text-white py-4 rounded-xl font-bold shadow-lg shadow-orange-900/20 transition-all hover:-translate-y-1 active:scale-95 flex justify-center items-center gap-3"
+                                            >
+                                                <span className="text-lg">متابعة الطلب</span>
+                                                <Plus className="rotate-45" size={20} />
+                                            </button>
+                                        ) : (
+                                            <button 
+                                                onClick={sendOrderToWhatsApp}
+                                                className="w-full bg-green-600 hover:bg-green-500 text-white py-4 rounded-xl font-bold shadow-lg shadow-green-900/20 transition-all hover:-translate-y-1 active:scale-95 flex justify-center items-center gap-3"
+                                            >
+                                                <span className="text-lg">إرسال عبر واتساب</span>
+                                                <Phone size={20} />
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<TikTakMenu />);
+    </script>
+</body>
+</html>
